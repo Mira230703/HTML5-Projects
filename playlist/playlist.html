@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>playlist</title>
+<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+<link rel="stylesheet" href="playlistcss.css">
+</head>
+<body>
+	<div id="title">
+    <h1>Music Playlist</h1>
+    </div>
+	<div id="add">
+	<input type="file" id="fileinput">
+	<button id="addbtn">新增歌曲</button></div>
+	<div id="playlist">
+    <!-- 歌曲將被動態添加到這裡 -->
+</div>
+<script>
+$(document).ready(function () {       
+	$('#addbtn').click(function () { 							// 新增歌曲按鈕的點擊事件            
+    var fileinput = document.getElementById('fileinput');			// 獲取所選擇的文件
+    var selectfile = fileinput.files[0];
+	var songname;
+	var newsong;	
+    if (selectfile) {                
+                songname = selectfile.name;                
+                newsong = '<div class="song">' +
+                    '<h3>' + songname + '</h3>' +
+                    '<audio controls>' +
+                    '<source src=' + URL.createObjectURL(selectfile) + ' type="audio/mpeg">' +
+                    '</audio>' +
+                    '<button class="delete">刪除歌曲</button>' +
+                    '</div>';
+
+                // 將歌曲元件添加到播放清單
+                $('#playlist').append(newsong);
+
+                // 清空文件選擇器，以便下一次選擇
+                fileinput.value = "";
+		
+				$('.delete').click(function () {
+                    $(this).closest('.song').remove(); // 刪除最近的父元素，即包含歌曲和刪除按鈕的 <div class="song">
+                });
+            } else {
+                alert('請選擇音樂檔');
+            }
+        });
+    });
+</script>
+</body>
+</html>

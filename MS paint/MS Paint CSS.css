@@ -1,0 +1,86 @@
+@charset "utf-8";
+/* CSS Document */
+body {
+    background-image: url("background.jpg")
+}
+#bg{
+	width: 800px; 
+	margin-left: 25%; 
+	background-color: #FFFFFF;
+}
+#table{
+    width: 800px;
+    border: 1px solid #000000;
+}
+#canvas{
+	width: 800px ;
+	height: 450px ;
+}
+.colorn{
+	margin-left: 25%;
+	font-weight: bolder;
+	font-size: x-large;
+	float: left;
+}
+#rshow{
+	width:70px;
+	font-weight: bolder;
+	font-size: x-large;
+	color: red;
+	text-align: center;
+}
+#gshow{
+	width:70px;
+	font-weight: bolder;
+	font-size: x-large;
+	color: green;
+	text-align: center;
+}
+#bshow{
+	width:70px;
+	font-weight: bolder;
+	font-size: x-large;
+	color: blue;
+	text-align: center;
+}
+.pwidth{
+	width: 360px;
+}
+#pc{
+	width: 18px; 
+	height: 18px;	
+}
+#pwshow{
+	margin-top:-30px;
+	margin-left: 360px;
+	width:70px;
+	font-weight: bolder;
+	font-size: large;
+	text-align: center;
+	float: right;
+}
+.ewidth{
+	margin-top: 20px; 
+	width: 385px;
+}
+#ec{
+	width: 18px;
+	height: 18px;
+}
+#ewshow{
+	margin-top:-30px;
+	margin-left: 380px; 
+	width:70px;
+	font-weight: bolder;
+	font-size: large;
+	text-align: center;
+	float: right;
+}
+#repeat{
+	margin-top: 20px; 
+	width: 385px;
+}
+#rre{
+	width: 18px;
+	height: 18px;
+}

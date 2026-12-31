@@ -1,0 +1,66 @@
+@charset "utf-8";
+/* CSS Document */
+body {
+    background-image: url(background.jpg);
+	margin:0;
+	margin-left: 31%;
+	margin-right: 25%;
+}
+table{
+	margin-top: 10px;
+	height: 650px;
+	border-style: solid;
+	border-width: 10px;
+	border-color: #EEEEDE;
+	border-radius: 5px;
+}
+tbody{
+	background-color: hsla(51,17%,92%,0.79);
+	border: none;
+}
+.td1{
+	margin-left: 3.5px;
+	width: 97%;
+	height: 60px;
+	background-color:hsla(0,0%,55%,0.59);
+	color: aliceblue;
+	border-radius: 5px;
+}
+#display1{
+	height: 40px;
+	width: 527px;
+	font-size: 30px;
+	text-align: right;
+	overflow-x: auto;
+	white-space: nowrap;
+	resize: none;
+}
+#display2{
+	width: 525px;
+	font-size: 40px;
+	text-align: right;
+	overflow: auto;
+	white-space: nowrap;
+	resize: none;
+}
+.button{
+	margin-left: 5px;
+	width: 90px;
+	height: 90px;
+	background-color: #F3F3D7;
+    color:#AFA658;
+    border: none;
+    text-align: center;
+    font-size: 24px;
+    cursor: pointer;
+    border-radius: 8px;
+}
+.button:hover {
+    background-color: #CBCBB0;
+}
+#colleft{
+	width: 200px;
+}
+#coldel{
+	width: 527px;
+}

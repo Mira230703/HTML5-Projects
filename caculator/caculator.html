@@ -1,0 +1,410 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>caculator</title>
+<link rel="stylesheet" href="caculatorcss.css">
+</head>
+<body>
+	<table width="550px" border="3">
+  <tbody>
+	<tr>
+	  <td colspan="5"><textarea class="td1" id="display1" value="" disabled></textarea></td>
+    </tr>
+    <tr>
+	  <td colspan="5"><textarea class="td1" id="display2" disabled>0</textarea></td>
+    </tr>
+	<tr>
+	  <td colspan="5"><input class="button" id="coldel" type="button" value="DEL"></td>
+	</tr>
+    <tr>
+      <td><input class="button"  type="button" value="M+" onClick="mp()"></td>      
+      <td><input class="button"  type="button" value="M-" onClick="mm()"></td>
+	  <td><input class="button"  type="button" value="MC" onClick="mc()"></td>
+	  <td><input class="button"  type="button" value="MR" onClick="mr()"></td>
+	  <td><input class="button" type="button" onClick="clickbt('/')" value="&divide" ></td>
+    </tr>
+    <tr>
+	  <td><input class="button" type="button" onClick="clickbt('+/-')" value="+/-"></td>
+      <td><input class="button" type="button" onClick="clickbt('7')" value="7" ></td>
+      <td><input class="button" type="button" onClick="clickbt('8')" value="8" ></td>
+      <td><input class="button" type="button" onClick="clickbt('9')" value="9" ></td>
+      <td><input class="button" type="button" onClick="clickbt('*')" value="&times" ></td>
+    </tr>
+    <tr>
+	  <td><input class="button" id="ce" type="button" onClick="clearbt('CE')" value="CE" ></td>
+      <td><input class="button" type="button" onClick="clickbt('4')" value="4" ></td>
+      <td><input class="button" type="button" onClick="clickbt('5')" value="5" ></td>
+      <td><input class="button" type="button" onClick="clickbt('6')" value="6" ></td>
+      <td><input class="button" type="button" onClick="clickbt('-')" value="-" ></td>
+    </tr>
+    <tr>
+	  <td rowspan="2">
+	  <input class="button" id="c" style="height: 200px" type="button" onClick="clearbt('C')" value="C">
+	  </td>
+      <td><input class="button" type="button" onClick="clickbt('1')" value="1" ></td>
+      <td><input class="button" type="button" onClick="clickbt('2')" value="2" ></td>
+      <td><input class="button" type="button" onClick="clickbt('3')" value="3" ></td>
+      <td rowspan="2"><input class="button" style="height: 200px" type="button" onClick="clickbt('+')" value="+" ></td>
+    </tr>
+    <tr>     
+	  <td><input class="button" type="button" onClick="clickbt('0')" value="0" ></td>
+      <td><input class="button" type="button" onClick="clickbt('.')" value="." ></td>
+      <td><input class="button" type="button" id="=" value="=" onClick="calculate()"></td>
+    </tr>
+  </tbody>
+</table>
+	<script>
+	//按下等於之後再按小數點沒有反應(小數點被我限制住了)
+	//m+m-小數點使用尚未完整
+	var buttonh = document.getElementById("display1") ;
+	var buttonc = document.getElementById("display2") ;
+	var ms = true ;																		//是否可以使用運算符號
+	var checkdot = true ;																//是否可以使用小數點
+	var cleancvalue = false ;															//是否需要清空cvalue，按下第一次運算符號後使用
+	var hisc = "" ;																		/*用來存buttonh.value的值,不能用history取名,
+																						  不然會跟windows.history衝突導致錯誤,並且要給初始值""*/
+	var ac = "" ;																		//用來存最後的加減符號、運算數字
+	var cacn ;																			//用來存buttonc.value的值
+	var acans = "" ;																	//累加用的答案
+	var memery = 0 ;																    //紀錄m+m-答案用										
+		
+	document.getElementById('coldel').addEventListener('click', function(event) 
+	{
+		var text = buttonc.value;
+		if (text.length > 0) 
+		{		
+        	buttonc.value = text.substring(0, text.length - 1);							//substring是字符串方法，可以接受起始索引(這裡是0)																							  結束索引(這裡是字符串長度-1)
+			if(buttonc.value.includes("."))
+			{
+				checkdot = false ;
+			}
+			else
+			{
+				checkdot = true ;
+			}
+    	}
+	});//功能ok
+		
+	function clickbt (num)														
+	{			
+		cacn = buttonc.value ;															//cacn=輸入框的值
+		
+		if(num == ".")
+		{
+			if(checkdot == false)												    	//如果輸入框的值已經有小數點了又點擊小數點
+			{
+				if(buttonc.value.includes("."))
+				{
+					buttonc.value = cacn ;	
+				}
+				else
+				{
+					buttonc.value += num ;	
+				}	
+																//輸入框的值=先前儲存的值
+			}
+			else
+			{
+				if(cleancvalue == false)
+				{
+					buttonc.value += num ;													//輸入框的值+輸入的值
+					checkdot = false;					
+				}
+				else
+				{
+					buttonc.value = num ;													//輸入框的值+輸入的值
+					checkdot = false ;
+					cleancvalue = false ;
+				}
+			}			
+		}		 																		//功能ok			
+		else 
+		{
+			if(num == "+/-")  														
+			{
+				if(buttonc == "0")
+				{
+					buttonc.value = cacn ;
+				}
+				else																	//輸入框的值不等於0
+				{
+					buttonc.value = cacn * -1 ;
+				}
+			}																			//功能ok
+			else 
+			{
+				if(num == '+'||num == '-'||num == '*'||num == '/')						//假如點擊運算符號
+				{			
+					if (buttonc.value.endsWith('.')) 
+					{
+						cacn = buttonc.value.slice(0, -1);
+						ms = true ;
+					}
+					else
+					{
+						if (buttonc.value.startsWith('.')) 
+						{
+							cacn = '0' + buttonc.value ;
+							ms = true ;
+						}
+					}
+					
+					if(acans != "")
+					{
+						acans = "" ;
+						hisc = "" ;
+						buttonh.value = cacn += num ;
+						hisc = buttonh.value ;
+						checkdot = true ;												//可以輸入小數點了
+						cleancvalue = true ;											//輸入數字先清空再輸入
+						ms = false ;						
+						ac = num ;						
+					}
+					else
+					{
+						if(hisc == "")														//假如歷史紀錄=""
+						{				
+							buttonh.value = cacn += num ;									//歷史紀錄框=輸入框的內容加輸入的運算符號
+							hisc = buttonh.value ;											//歷史紀錄=歷史紀錄框的內容
+							checkdot = true ;												//可以輸入小數點了
+							cleancvalue = true ;											//輸入數字先清空再輸入
+							ms = false ;						
+							ac = num ;
+						}
+						else
+						{
+							if(ms == true)
+							{
+								if(buttonc.value<0)											//假如輸入框的數字<0
+								{
+									ac = "" ;
+									buttonh.value = hisc + "(" + cacn + ")" + num ;			//歷史紀錄框=歷史紀錄+(+輸入框的數字+)+輸入的運算符號
+									hisc = buttonh.value ;									//歷史紀錄=歷史紀錄框的內容
+									checkdot = true ;										//可以輸入小數點了
+									cleancvalue = true ;									//輸入數字先清空再輸入
+									ms = false ;
+									ac = ac + num ;
+								}
+								else
+								{
+									ac = "" ;
+									buttonh.value = hisc + cacn + num ;						//歷史紀錄框=歷史紀錄+輸入框的數字+輸入的運算符號
+									hisc = buttonh.value ;									//歷史紀錄=歷史紀錄框的內容
+									checkdot = true ;										//可以輸入小數點了
+									cleancvalue = true ;									//輸入數字先清空再輸入
+									ms = false ;
+									ac = ac + num ;
+								}
+							}
+							else
+							{
+								buttonh.value = hisc.substring(0, hisc.length - 1) + num;	/*substring是字符串方法
+																							可以接受起始索引(這裡是0)、結束索引(這裡是字符串長度-1)*/
+								hisc = buttonh.value ;
+								checkdot = true ;
+								cleancvalue = true ;										//輸入數字先清空再輸入
+							}											
+						}	
+					}
+				}
+				else
+				{																
+					if(buttonc.value == "0.")									
+					{
+						buttonc.value += num ;
+						cacn = buttonc.value ;
+						checkdot = false ;
+					}
+					else
+					{		
+						if(cleancvalue == false)
+						{						  
+							if(buttonc.value == "0")
+							{
+								buttonc.value = "" ;
+								buttonc.value = num ;
+								cacn = buttonc.value ;
+								checkdot = true ;
+							}
+							else
+							{
+								buttonc.value += num ;
+								cacn = buttonc.value ;
+							}	
+						}
+						else
+						{
+							buttonc.value = "" ;
+							buttonc.value = num ;
+							cacn = buttonc.value ;
+							cleancvalue = false ;
+							ms = true ;
+							checkdot = true ;
+						}
+					}	
+				}
+			}			
+		}		
+	}
+		
+	function calculate() 																//基本運算正常
+	{	
+		var calcu ;
+		var ans ;				
+		
+		if(acans == "")
+		{
+			if(buttonc.value<0)
+			{
+				if (buttonc.value.endsWith(".")) 
+				{
+					buttonc.value = buttonc.value.slice(0, -1);
+				}
+				else
+				{
+					if (buttonc.value.startsWith(".")) 
+					{
+						buttonc.value = "0" + buttonc.value ;
+					}
+				}
+				ac += "(" + buttonc.value + ")";
+				calcu = buttonh.value + "(" + buttonc.value + ")" ;
+				mcv = buttonh.value + "(" + buttonc.value + ")" ;
+				ans = eval(calcu) ;	
+				ans = ans.toFixed(11) ;
+				buttonh.value = calcu += "=" ;
+				buttonc.value = parseFloat(ans)  ;
+				acans = buttonc.value ;
+				console.log("ac1："+ac);
+				console.log("calcu1："+calcu);
+				console.log("acans1："+acans);
+			}
+			else
+			{
+				if (buttonc.value.endsWith('.')) 
+				{
+					buttonc.value = buttonc.value.slice(0, -1);
+				}
+				else
+				{
+					if (buttonc.value.startsWith('.')) 
+					{
+						buttonc.value = '0' + buttonc.value ;
+					}
+				}
+				ac += buttonc.value ;
+				calcu = buttonh.value + buttonc.value ;
+				mcv = buttonh.value + buttonc.value ;
+				ans = eval(calcu) ;	
+				ans = ans.toFixed(11) ;
+				buttonh.value = calcu += "=" ;
+				buttonc.value = parseFloat(ans) ;				
+				acans = buttonc.value ;
+				console.log("ac2："+ac);
+				console.log("calcu2："+calcu);
+				console.log("acans2："+acans);
+			}	
+		}
+		else
+		{
+			calcu = acans + ac ;
+			acans = eval(calcu) ;
+			acans = acans.toFixed(11) ;
+			buttonh.value = calcu += "=" ;
+			buttonc.value = parseFloat(acans) ;
+			acans = buttonc.value ;
+			console.log("ac3："+ac);
+			console.log("calcu3："+calcu);
+			console.log("acans3："+acans);
+			cleancvalue = true ;
+			checkdot = true ;
+		}
+	}
+		
+	function clearbt (sel)																
+	{
+		if(sel == 'CE')														
+		{
+			buttonc.value = "0";														//假如CE被點擊，清空輸入框
+			checkdot = true ;
+		}
+		else if(sel =='C')
+		{			
+			buttonh.value = "" ;														//假如C被點擊，清空歷史紀錄框
+			buttonc.value = "0" ;														//假如C被點擊，清空輸入框
+			checkdot = true ;
+			hisc = "" ;
+			cleancvalue = false ;
+			ms = true ;
+			ac = "";
+			acans = "" ;
+		}
+	}	
+		
+	function mp()
+	{	
+		if (buttonc.value.endsWith('.')) 
+		{
+			buttonc.value = buttonc.value.slice(0, -1);
+		}
+		else
+		{
+			if (buttonc.value.startsWith('.')) 
+			{
+				buttonc.value = '0' + buttonc.value ;
+			}
+		}
+		checkdot = true ;
+		
+		if(buttonh.value == "")
+		{
+			buttonh.value = buttonc.value ;
+		}
+		else
+		{
+			buttonh.value = buttonh.value + "+" + buttonc.value ;
+		}
+		buttonc.value = "" ;
+	}
+		
+	function mm()
+	{
+		if (buttonc.value.endsWith('.')) 
+		{
+			buttonc.value = buttonc.value.slice(0, -1);
+		}
+		else
+		{
+			if (buttonc.value.startsWith('.')) 
+			{
+				buttonc.value = '0' + buttonc.value ;
+			}
+		}
+		checkdot = true ;				
+		buttonh.value = buttonh.value += buttonc.value * -1 ;
+		buttonc.value = "" ;
+	}
+		
+	function mr()
+	{		
+		memery = eval(buttonh.value) ;
+		memery = memery.toFixed(11) ;
+		buttonc.value = parseFloat(memery) ;
+		if(buttonc.value.includes("."))
+		{
+			checkdot = false ;
+		}
+		else
+		{
+			checkdot = true ;
+		}		
+	}
+		
+	function mc()	
+	{
+		memery = 0 ;
+	}
+</script>
+</body>
+</html>

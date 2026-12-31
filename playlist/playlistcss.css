@@ -1,0 +1,36 @@
+@charset "utf-8";
+/* CSS Document */
+body {
+    background-image: url("background.jpg");
+}
+#title{
+	margin-left: 40.5%;
+    font-family: "微軟正黑體";
+    font-weight: bolder;
+    font-size: x-large;
+    color: #683C01;
+}
+.song{
+    margin-left: 40.5%;
+    font-family: "微軟正黑體";
+    font-weight: bolder;
+    font-size: large;
+    color: #683C01;
+}
+#add{
+    font-family: "微軟正黑體";
+    font-weight: bolder;
+    font-size: x-large;
+    color: #CE742B;
+}
+.delete{
+    margin-left: 5%;
+    font-family: "微軟正黑體";
+    font-weight: bolder;
+    font-size: large;
+    color: #CE742B;
+    border-style: solid;
+    border-color: #BF9D73;
+    border-radius: 5px;
+    background-color: #FAFBDE;
+}

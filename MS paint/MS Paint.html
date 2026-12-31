@@ -1,0 +1,274 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>MS Paint</title>
+<style type="text/css">
+body {
+    background-image: url("background.jpg")
+}
+#bg{
+	width: 800px; 
+	height: 450px; 
+	margin-left: 25%; 		
+	background-color: #FFFFFF;
+}
+#canvas{
+	border: 1px solid #000000;
+}
+.colorn{
+	margin-left: 25%;
+	font-weight: bolder;
+	font-size: x-large;
+	float: left;
+}
+#rshow{
+	width:70px;
+	font-weight: bolder;
+	font-size: x-large;
+	color: red;
+	text-align: center;
+}
+#gshow{
+	width:70px;
+	font-weight: bolder;
+	font-size: x-large;
+	color: green;
+	text-align: center;
+}
+#bshow{
+	width:70px;
+	font-weight: bolder;
+	font-size: x-large;
+	color: blue;
+	text-align: center;
+}
+.pwidth{
+	width: 360px;
+}
+#pc{
+	width: 18px; 
+	height: 18px;	
+}
+#pwshow{
+	margin-top:-30px;
+	margin-left: 360px;
+	width:70px;
+	font-weight: bolder;
+	font-size: large;
+	text-align: center;
+	float: right;
+}
+.ewidth{
+	margin-top: 20px; 
+	width: 385px;
+}
+#ec{
+	width: 18px;
+	height: 18px;
+}
+#ewshow{
+	margin-top:-30px;
+	margin-left: 380px; 
+	width:70px;
+	font-weight: bolder;
+	font-size: large;
+	text-align: center;
+	float: right;
+}
+#repeat{
+	margin-top: 20px; 
+	width: 385px;
+}
+#rre{
+	width: 18px;
+	height: 18px;
+}
+</style>
+</head>
+<body>
+	<main id="bg">		
+		<canvas id="canvas" width="800px" height="450px">
+		</canvas>			
+	</main>	
+	<div class="colorn">
+		R：<input id="red" type="range" min="0" max="255" step="1" value="0" oninput="rgbn('red')">
+			<input id="rshow" value="0" type="text" disabled>
+		G：<input id="green" type="range" min="0" max="255" step="1" value="0" oninput="rgbn('green')">
+			<input id="gshow" value="0" type="text" disabled>
+		B：<input id="blue" type="range" min="0" max="255" step="1" value="0" oninput="rgbn('blue')" >
+			<input id="bshow" value="0" type="text" disabled>
+		<div class="pwidth">
+			<input type="radio" id="pc" name="poec" checked>
+			筆畫粗細：<input id="pwidth" type="range" min="1" max="10" value="1" oninput="pew('pw')">
+			<input id="pwshow" value="1" type="text" disabled>
+		</div>
+		<div class="ewidth">
+			<input type="radio" id="ec" name="poec">
+			橡皮擦粗細：<input id="ewidth" type="range" min="1" max="10" value="1" oninput="pew('ew')">
+			<input id="ewshow" value="1" type="text" disabled>
+		</div>
+		<div id="repeat">
+			<input type="checkbox" id="rre">重複上一步
+		</div>
+	</div>
+</body>
+</html>
+<script>
+	var canvas=document.getElementById("canvas"); //物件
+	var ctx=canvas.getContext("2d");
+	var lw;//畫筆粗細
+	var ew;//橡皮擦粗細
+	var pwc = document.getElementById("pc");
+	var ewc = document.getElementById("ec");
+	var cbg = document.getElementById("bg");
+	var rec = document.getElementById("rre");
+	var scbbg = window.getComputedStyle(cbg);
+	var bgc = scbbg.backgroundColor;
+	var rc;
+	var gc;
+	var bc;
+	var pr;
+	var drawing = false ;//是否為mousedown的下筆狀態
+	var x1=0;//起始x座標
+	var y1=0;//起始y座標
+	var x2 = [];
+	var y2 = [];	
+	
+	canvas.addEventListener("mousedown",(e)=>{
+									[x1, y1] = [e.offsetX, e.offsetY];
+									if (rec.checked) {
+										redraw(x1, y1);
+									} else {
+										drawing = true;
+										x2 = []; 
+										y2 = [];
+									}						
+								});
+	canvas.addEventListener("mouseup",()=>drawing=false);
+	canvas.addEventListener("mouseout",()=>drawing=false);
+	canvas.addEventListener("mousemove",draw);
+	
+	function draw(e)
+	{
+		if(!drawing)
+		{
+			return;
+		}
+		else
+		ctx.lineJoin="round"; //設定畫筆轉彎處為圓的
+		ctx.lineCap="round"; //設定畫筆端點為圓的
+		ctx.strokeStyle=rgbc();
+		ctx.lineWidth=pewc();
+		ctx.moveTo(x1,y1);
+		ctx.lineTo(e.offsetX, e.offsetY);
+		x2.push(e.offsetX);
+		y2.push(e.offsetY);
+		console.log("x2："+x2);
+		console.log("y2："+y2);
+		ctx.stroke();//按照設定繪製
+		[x1,y1] = [e.offsetX, e.offsetY];//更新位置
+		ctx.beginPath();
+	}
+	
+	function rgbn(cn)//畫筆顏色調整
+	{
+		var redn = document.getElementById('red');
+		var rednl = document.getElementById('rshow');
+		var greenn = document.getElementById('green');
+		var greenl = document.getElementById("gshow");
+		var bluen = document.getElementById('blue');		
+		var bluenl = document.getElementById("bshow");
+		
+		if(cn=='red')
+		{			
+			rednl.value = redn.value;
+		}
+		else 
+		{
+			if(cn=='green')
+			{				
+				greenl.value = greenn.value;
+			}
+			else
+			{
+				bluenl.value = bluen.value;
+			}
+		}
+		
+	}
+	
+	function rgbc()
+	{
+		rc = document.getElementById('rshow').value;
+		gc = document.getElementById('gshow').value;
+		bc = document.getElementById('bshow').value;
+		
+		return "rgb(" + rc +"," + gc + "," + bc + ")";
+	}
+	
+	function pew(poe)//畫筆、橡皮擦粗細
+	{
+		if(poe=='pw')
+		{
+			var pwn = document.getElementById('pwidth');
+			var pwnl = document.getElementById('pwshow');
+			pwnl.value = pwn.value;
+
+		}
+		else
+		{
+			var ewn = document.getElementById('ewidth');
+			var ewnl = document.getElementById('ewshow');
+			ewnl.value = ewn.value;
+		}
+	}
+	
+	function pewc()
+	{
+		if(pwc.checked)
+		{
+			lw = document.getElementById('pwshow').value;
+			return lw;
+		}
+		else 
+		{
+			if(ewc.checked)
+			{
+				rec.checked = false;
+				ew = document.getElementById('ewshow').value;						
+				ctx.strokeStyle = bgc;				
+				return ew;
+			}
+		}
+	}	
+	
+	function redraw()
+	{	
+		var i;
+		var recx;
+		var recy;
+		var dx = x1 - x2[0];
+		var dy = y1 - y2[0];
+		
+		ctx.beginPath();
+		for (i=0 ; i<x2.length ; i++) 
+		{
+			recx = x2[i] + dx;
+			recy = y2[i] + dy;
+
+			if (i == 0) 
+			{
+				ctx.moveTo(recx, recy);
+			} 
+			else 
+			{
+				ctx.lineTo(recx, recy);
+			}
+		}
+		
+		ctx.strokeStyle = rgbc();
+		ctx.lineWidth = pewc();
+		ctx.stroke();
+	}
+</script>
