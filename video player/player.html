@@ -1,0 +1,187 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>player</title>
+<link rel="stylesheet" href="player-css.css">
+</head>
+<body>
+	<main id="margin">
+		<div id="play">
+			<video id="video">
+				<source src="bird.mp4" type="video/mp4"><!--type是要撥放的影片-->
+			</video><br>
+			<input id="start" type="button" value="播放">
+			<button data-skip="-10" class="player__button" id="sec10">« 10s</button>
+			<button data-skip="25" class="player__button" id="sec25">10s »</button>
+			<span id="vstyle">
+			音量<input id="volume" type="range" min="0" max="1" step="0.01" value="1">
+			<input id="volumeshow" type="text" value="100%" disabled>
+			</span><br><br>
+			<div id="speed">
+			倍速調整<input type="button" class="player__button" id="speed0" value="0.5">
+			<input type="button" class="player__button" id="speed1" value="1">
+			<input type="button" class="player__button" id="speed2" value="2"></div>
+			<div id="other">
+			其他功能<input class="player__button" id="loop" type="button" value="開始循環播放">
+			<button class="player__button" id="save" onclick="prtscr()">截圖</button><br><br></div>
+			<span id="time">00:00</span><span> /</span>
+			<span id="due">00：00</span><input type="range" id="videotime" value="0" min="0" step="1" >
+		</div>
+	</main>
+</body>
+</html>
+<script src="http://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script type="text/javascript">    
+    function prtscr(){
+        html2canvas(document.getElementById('video')).then(function(canvas) {
+            var a = document.createElement('a');
+            a.href = canvas.toDataURL("image/jpeg").replace("image/jpeg", "image/octet-stream");
+            a.download = 'image.jpg';
+            a.click();
+        });
+    }
+</script>
+<script>
+	var videotimevalue;
+	var video =
+	{														//以下是物件
+		sp:true,
+		lp:false,
+		ob:document.getElementById("video"),
+		startb:document.getElementById("start"),
+		speed0:document.getElementById("speed0"),
+		speed1:document.getElementById("speed1"),
+		speed2:document.getElementById("speed2"),
+		speed10:document.getElementById("sec10"),
+		speed25:document.getElementById("sec25"),
+		vol:document.getElementById("volume"),
+		loopb:document.getElementById("loop"),	
+		videotime:document.getElementById("videotime"),
+	};		
+	var	tmin = 0;
+	var	tsec = 0;
+	var dmin = 0;
+	var	dsec = 0; 												//以上是物件
+	
+	video.startb.addEventListener('click',function(event)		//以下是事件/實體
+	{
+		if(video.sp)
+		{
+			video.sp=false;
+			video.ob.play();
+			video.startb.value="暫停";
+		}
+		else
+		{
+			video.sp=true;
+			video.ob.pause();
+			video.startb.value="播放";
+		}
+	});
+	
+	video.speed0.addEventListener('click',function(event)
+	{
+		video.ob.playbackRate=0.5;
+	});
+	
+	video.speed1.addEventListener('click',function(event)
+	{
+		video.ob.playbackRate=1.0;
+	});
+	
+	video.speed2.addEventListener('click',function(event)
+	{
+		video.ob.playbackRate=2.0;
+	});
+	
+	video.speed10.addEventListener('click',function(event)
+	{
+		video.ob.currentTime -= 10;
+	});
+	
+	video.speed25.addEventListener('click',function(event)
+	{
+		video.ob.currentTime += 10;
+	});
+	
+	video.vol.addEventListener('change',function(event)
+	{
+		video.ob.volume = volume.value;
+		document.getElementById('volumeshow').value = video.ob.volume*100+"%";
+	});
+	
+	video.loopb.addEventListener('click',function(event)		//以下是事件/實體
+	{
+		if(video.lp)
+		{
+			video.lp=false;
+			video.ob.loop=false;
+			video.loopb.value="開始循環播放";
+		}
+		else
+		{
+			video.lp=true;
+			video.ob.loop=true;
+			video.loopb.value="暫停循環播放";
+		}
+	});
+	
+	video.ob.addEventListener("loadedmetadata", function () 
+	{
+	    video.duration = video.ob.duration; // 抓影片總時間
+		tmin = Math.floor(video.duration/60);
+		tsec = Math.floor(video.duration-(tmin*60));
+		document.getElementById("time").textContent = tmin + "：" + tsec; // 更新總時長
+		document.getElementById("videotime").max = video.duration;
+	});
+
+	// 當前的播放時間
+	video.ob.addEventListener("timeupdate", function () 
+	{
+		video.currentTime = video.ob.currentTime; // 抓當前的时间
+		dmin = Math.floor(video.currentTime/60);
+		dsec = Math.floor(video.currentTime-(dmin*60));	
+		if(dmin<1)
+		{
+			dmin = "0" + dmin;
+		}
+		if(dsec<10)
+		{
+			dsec = "0" + dsec;
+		}
+		document.getElementById("due").textContent = dmin + "：" + dsec; // 更新播放時間顯示
+		document.getElementById("videotime").value = video.currentTime;
+	});
+	
+	document.getElementById('videotime').addEventListener('input',function ()
+	{				
+		videotimevalue = document.getElementById('videotime').value;
+		video.ob.currentTime = videotimevalue;
+		dmin = Math.floor(video.currentTime/60);
+		dsec = Math.floor(video.currentTime-(dmin*60));	
+		if(dmin<1)
+		{
+			dmin = "0" + dmin;
+		}
+		if(dsec<10)
+		{
+			dsec = "0" + dsec;
+		}
+		document.getElementById("due").textContent = dmin + "：" + dsec; // 更新播放時間顯示
+	});
+	
+	video.videotime.addEventListener('mousedown',function ()
+	{		
+		video.sp=true;
+		video.ob.pause();	
+		video.startb.value="播放";
+	});
+	
+	video.videotime.addEventListener('mouseup',function ()
+	{		
+		video.sp=false;
+		video.ob.play();
+		video.startb.value="暫停";
+	});
+</script>
